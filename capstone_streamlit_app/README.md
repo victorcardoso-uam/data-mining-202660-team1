@@ -26,7 +26,8 @@ capstone_streamlit_app/
 ├── pipeline.py            # shared cleaning + feature engineering
 ├── train_models.py        # trains and saves the models + benchmark metrics
 ├── data/                  # HBO_MAX_Content_extended.csv, People_Dataset.csv
-├── models/                # kmeans, scaler, decision tree, logistic, ANN (.joblib) + metrics
+├── models/                # best_model.joblib + scaler.joblib (loaded by the app), kmeans,
+│                          # decision tree, logistic, ANN (.joblib), metrics, feature importance
 ├── .streamlit/config.toml # dark theme
 ├── .streamlit/secrets.toml.example  # LLM provider settings (copy to secrets.toml, never commit it)
 └── requirements.txt
@@ -66,6 +67,6 @@ OpenRouter, local Ollama). Settings go in `.streamlit/secrets.toml` (see the `.e
 ```bash
 cd capstone_streamlit_app
 python3 -m pip install pytest
-python3 -m pytest tests -q          # 37 offline tests: tools, validation, fact-check (no key needed)
+python3 -m pytest tests -q          # 45 offline tests: tools, validation, fact-check (no key needed)
 python3 tests/red_team.py           # 15 adversarial questions against the real LLM -> tests/red_team_report.md
 ```

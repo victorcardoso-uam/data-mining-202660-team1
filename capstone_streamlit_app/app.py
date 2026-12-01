@@ -69,7 +69,7 @@ def load_data():
 def load_artifacts():
     """Load the pre-trained .joblib models, scaler and metrics (no retraining)."""
     meta = joblib.load(MODELS_DIR / "pipeline_metadata.joblib")
-    scaler = joblib.load(MODELS_DIR / "standard_scaler.joblib")
+    scaler = joblib.load(MODELS_DIR / "scaler.joblib")  # StandardScaler fitted in training
     kmeans = joblib.load(MODELS_DIR / "kmeans_personas.joblib")
     classifiers = {name: joblib.load(MODELS_DIR / fname)
                    for name, fname in meta["model_files"].items()}
@@ -77,12 +77,15 @@ def load_artifacts():
         metrics = json.load(f)
     with open(MODELS_DIR / "feature_importance.json") as f:
         importance = json.load(f)
-    return meta, scaler, kmeans, classifiers, metrics, importance
+    # The deployed model: best held-out macro F1, saved by train_models.py as best_model.joblib
+    best_name = max(metrics["classifiers"], key=lambda r: r["F1 (macro)"])["Model"]
+    classifiers[best_name] = joblib.load(MODELS_DIR / "best_model.joblib")
+    return meta, scaler, kmeans, classifiers, metrics, importance, best_name
 
 
 try:
     raw_movies, movies, X, genre_cols, params = load_data()
-    meta, scaler, kmeans, classifiers, metrics, importance = load_artifacts()
+    meta, scaler, kmeans, classifiers, metrics, importance, best_name = load_artifacts()
 except FileNotFoundError as e:
     st.error(f"Missing file: {e.filename}. Run `python train_models.py` inside "
              "capstone_streamlit_app/ first, then reload this page.")
@@ -136,7 +139,9 @@ st.sidebar.caption("Team 1 · Data Mining & Modern AI Systems (IIND4417)")
 st.sidebar.divider()
 st.sidebar.subheader("🎛️ Inference settings")
 model_name = st.sidebar.selectbox("Active persona classifier", list(classifiers.keys()),
-                                  index=2, key="active_model")
+                                  index=list(classifiers.keys()).index(best_name),
+                                  key="active_model",
+                                  help=f"Default: {best_name}, the best held-out F1 (best_model.joblib).")
 threshold = st.sidebar.slider("Award Caliber cutoff", 0.05, 0.95, 0.50, 0.05,
                               help="Minimum probability of the 'Prestige Awards Chaser' "
                                    "persona needed to auto-curate a title into the carousel.")

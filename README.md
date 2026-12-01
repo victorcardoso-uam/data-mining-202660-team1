@@ -33,7 +33,7 @@ Full documentation, architecture and test instructions: [`capstone_streamlit_app
 | `capstone_streamlit_app/pipeline.py`, `train_models.py` | Feature pipeline and offline training |
 | `capstone_streamlit_app/models/` | Serialized `.joblib` models, scaler, metrics, feature importance |
 | `capstone_streamlit_app/data/` | HBO Max catalog + People awards dataset |
-| `capstone_streamlit_app/tests/` | 37 offline tests + LLM red-team evaluation |
+| `capstone_streamlit_app/tests/` | 45 offline tests + LLM red-team evaluation |
 | `capstone_streamlit_app/requirements.txt` | Dependencies of the final app |
 | `src/movie_viewer_clusters.py`, `outputs/movie_clusters/` | Milestone 2 clustering study the capstone personas come from |
 
