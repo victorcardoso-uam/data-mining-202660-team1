@@ -116,6 +116,12 @@ with open(MODELS_DIR / "feature_importance.json", "w") as f:
 
 # 4. Save artifacts ---------------------------------------------------------
 joblib.dump(scaler, MODELS_DIR / "standard_scaler.joblib")
+joblib.dump(scaler, MODELS_DIR / "scaler.joblib")  # the scaler the app loads
+
+# The deployed model = best held-out macro F1, saved under a fixed name for the app
+best_row = max(rows, key=lambda r: r["F1 (macro)"])
+joblib.dump(models[best_row["Model"]], MODELS_DIR / "best_model.joblib")
+print(f"Best model: {best_row['Model']} (test F1 {best_row['F1 (macro)']:.3f}) -> best_model.joblib")
 joblib.dump(kmeans, MODELS_DIR / "kmeans_personas.joblib")
 joblib.dump({
     "genre_cols": genre_cols,
